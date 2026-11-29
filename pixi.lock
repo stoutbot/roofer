@@ -52,7 +52,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/keyutils-1.6.3-h7cc23a3_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/krb5-1.22.2-hbc21106_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/laspy-2.7.0-np2py315hab81fee_2.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/lastools-20171231-h9c3ff4c_1002.tar.bz2
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/lastools-2.0.5-h9241da5_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lazrs-python-0.9.0-py315h9eb62c9_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/lerc-4.3.0-he78707d_0.conda
@@ -824,16 +824,18 @@ packages:
   run_exports: {}
   size: 1809982
   timestamp: 1791295815797
-- conda: https://conda.anaconda.org/conda-forge/linux-64/lastools-20171231-h9c3ff4c_1002.tar.bz2
-  sha256: 34f6d19111830dcfb32d0a450f9c2b94db2b71e2693278972611384898214e65
-  md5: 2aca5c38648a04f3bbad2de8f20e391b
+- conda: https://conda.anaconda.org/conda-forge/linux-64/lastools-2.0.5-h9241da5_1.conda
+  sha256: 8b1db70ca50b3fc8bc4b4e73ca1b226d3bb5e4999b38b5762be4f0d85b1d60db
+  md5: f5ad2c9d06a7ce54f385e3aa9f361d92
   depends:
-  - libgcc-ng >=9.3.0
-  - libstdcxx-ng >=9.3.0
+  - __glibc >=2.17,<3.0.a0
+  - libgcc >=15
+  - libstdcxx >=15
+  - proj >=9.9.0,<9.10.0a0
   license: LGPL-2.1-only
   run_exports: {}
-  size: 801367
-  timestamp: 1610058642585
+  size: 3746940
+  timestamp: 1789666785150
 - conda: https://conda.anaconda.org/conda-forge/linux-64/lazrs-python-0.9.0-py315h9eb62c9_0.conda
   sha256: ed2cf43f10639bfea4cbca855e9edc0362171380687c8be9670482abfef583a1
   md5: 13abba0227a1ee1cdc72117efc3db2df

@@ -4,7 +4,7 @@ from conan.tools.cmake import CMakeToolchain, CMakeDeps
 
 class RooferRecipe(ConanFile):
     name = "roofer"
-    version = "1.1.0-beta.2"
+    version = "1.1.0-beta.3"
     settings = "os", "compiler", "build_type", "arch"
 
     options = {

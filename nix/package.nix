@@ -33,7 +33,7 @@
 }:
 stdenv.mkDerivation {
   pname = if withDocHelper then "roofer-docs" else "roofer" + lib.optionalString withBindings "py";
-  version = "1.1.0-beta.2";
+  version = "1.1.0-beta.3";
   inherit src;
 
   nativeBuildInputs = [

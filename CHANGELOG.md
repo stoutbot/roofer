@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0-beta.3] - 2026-11-29
+
 ### Added
 
 - Install with pixi: downstream pixi projects can depend on roofer from git (`roofer = { git = "https://github.com/stoutbot/roofer", tag = "..." }`), and pixi builds the CLI and the Python module against conda-forge on linux-64, linux-aarch64 and osx-arm64. See "Install with pixi" in the README. The repo's `pixi.toml` also provides a dev environment with `pixi run build` and `pixi run test`.

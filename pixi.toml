@@ -19,7 +19,7 @@ requires-pixi = ">=0.85.0"
 
 [package]
 name = "roofer"
-version = "1.1.0beta2"
+version = "1.1.0beta3"
 description = "3D building reconstruction from point clouds (CLI and Python module)"
 homepage = "https://github.com/stoutbot/roofer"
 license = "GPL-3.0-or-later"

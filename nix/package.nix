@@ -79,6 +79,8 @@ stdenv.mkDerivation {
     (lib.cmakeBool "RF_USE_VAL3DITY" withVal3dity)
     (lib.cmakeBool "RF_BUILD_TESTING" false)
     (lib.cmakeBool "RF_USE_CPM" false)
+    # nix/overlay.nix applies reset-maxflow-on-clear.patch to CGAL
+    (lib.cmakeBool "RF_CGAL_MAXFLOW_PATCHED" true)
     (lib.cmakeBool "RF_USE_LOGGER_SPDLOG" (!withBindings))
     (lib.cmakeBool "RF_USE_RERUN" withRerun)
     (lib.cmakeBool "RF_BUILD_DOC_HELPER" withDocHelper)

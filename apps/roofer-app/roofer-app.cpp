@@ -255,6 +255,14 @@ int main(int argc, const char* argv[]) {
   const bool stream_output = handler.cfg_.stream_to_stdout();
   logger.set_console_to_stderr(stream_output);
   logger.set_level(handler._loglevel);
+#ifndef RF_CGAL_MAXFLOW_PATCHED
+  if (handler.cfg_.reconstruction.arrangement_optimiser.graph_cut_impl == 2) {
+    logger.warning(
+        "graph-cut-impl=2 (MaxFlow) is used with a CGAL build that does not "
+        "include the fix for https://github.com/CGAL/cgal/issues/9898; "
+        "results may be incorrect. Use graph-cut-impl=0 or a patched CGAL.");
+  }
+#endif
   if (handler.cfg_.output_terrain) {
     logger.warning(
         "Terrain output is experimental. Its geometry, attributes, file "

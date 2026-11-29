@@ -1,0 +1,147 @@
+# Roofer as a pixi workspace (dev environment) and a pixi-build source package.
+#
+# Consumers depend on it straight from git, see README.md ("Install with pixi").
+# Contributors use `pixi run build` / `pixi run test`.
+#
+# The package host-dependencies and the workspace dependencies below list the
+# same libraries; keep them in sync.
+
+[workspace]
+name = "roofer"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+preview = ["pixi-build"]
+requires-pixi = ">=0.85.0"
+
+# ---------------------------------------------------------------------------
+# Package (what `roofer = { git = "..." }` builds)
+# ---------------------------------------------------------------------------
+
+[package]
+name = "roofer"
+version = "1.1.0beta2"
+description = "3D building reconstruction from point clouds (CLI and Python module)"
+homepage = "https://github.com/stoutbot/roofer"
+license = "GPL-3.0-or-later"
+
+[package.build]
+backend = { name = "pixi-build-cmake", version = "0.4.*" }
+
+[package.build.config]
+# src/core/common/ptinpoly.c needs a C compiler
+compilers = ["c", "cxx"]
+extra-args = [
+  "-DRF_BUILD_APPS=ON",
+  "-DRF_BUILD_BINDINGS=ON",
+  "-DRF_USE_LOGGER_SPDLOG=ON",
+  "-DRF_USE_CPM=OFF",
+  "-DRF_BUILD_TESTING=OFF",
+  # Internal libraries have no install rules; link them statically
+  "-DBUILD_SHARED_LIBS=OFF",
+  # Share the environment's libstdc++ with GDAL, GEOS, PROJ, ...
+  "-DRF_STATIC_LIBSTDCXX=OFF",
+]
+
+# std::format of floating point uses std::to_chars, which the macOS SDK marks
+# as macOS >= 13.3. conda-forge packages use the environment's libc++, which
+# has it, so disable the availability check as conda-forge recommends
+# (https://conda-forge.org/docs/maintainer/knowledge_base/#newer-c-features-with-old-sdk).
+# CMAKE_CXX_FLAGS_INIT is combined with the toolchain's CXXFLAGS. (The backend
+# writes extra-args into a shell script unquoted: values must not contain spaces.)
+# This list replaces the one above on osx-arm64; keep the two in sync.
+[package.build.target.osx-arm64.config]
+extra-args = [
+  "-DRF_BUILD_APPS=ON",
+  "-DRF_BUILD_BINDINGS=ON",
+  "-DRF_USE_LOGGER_SPDLOG=ON",
+  "-DRF_USE_CPM=OFF",
+  "-DRF_BUILD_TESTING=OFF",
+  "-DBUILD_SHARED_LIBS=OFF",
+  "-DRF_STATIC_LIBSTDCXX=OFF",
+  "-DCMAKE_CXX_FLAGS_INIT=-D_LIBCPP_DISABLE_AVAILABILITY",
+]
+
+[package.build-dependencies]
+# cmake/gen_git_hash_header.cmake stamps `roofer --version` with git describe
+git = "*"
+
+[package.host-dependencies]
+# conda-forge cgal-cpp does not carry the CGAL #9898 MaxFlow patch, so
+# RF_CGAL_MAXFLOW_PATCHED stays OFF and roofer warns for graph-cut-impl=2.
+cgal-cpp = "6.1.*"
+# CGAL links these; listed directly so their run exports reach the package
+gmp = "*"
+mpfr = "*"
+eigen = ">=3.4"
+fmt = ">=11.1"
+spdlog = ">=1.15"
+libgdal-core = ">=3.13"
+# Also in the host env so the libgdal-core build that roofer pins via run
+# exports is one that has an installable PostgreSQL plugin build.
+libgdal-pg = ">=3.13"
+proj = ">=9.8"
+geos = ">=3.13"
+nlohmann_json = ">=3.11"
+lastools = ">=2.0.5"
+pybind11 = ">=3.0"
+# Must stay "*": consumers choose the Python ABI through
+# [workspace.build-variants] python = [...] and variants only apply to
+# unconstrained host dependencies. The minimum is enforced at run time.
+python = "*"
+
+[package.run-dependencies]
+# GDAL's PostgreSQL/PostGIS driver is a plugin, not linked; newer builds pin
+# libgdal-core exactly.
+libgdal-pg = ">=3.13"
+python = ">=3.12"
+
+# ---------------------------------------------------------------------------
+# Dev workspace
+# ---------------------------------------------------------------------------
+
+[dependencies]
+cmake = ">=3.25"
+ninja = "*"
+c-compiler = "*"
+cxx-compiler = "*"
+git = "*"
+cgal-cpp = "6.1.*"
+eigen = ">=3.4"
+fmt = ">=11.1"
+spdlog = ">=1.15"
+libgdal-core = ">=3.13"
+libgdal-pg = ">=3.13"
+proj = ">=9.8"
+geos = ">=3.13"
+nlohmann_json = ">=3.11"
+lastools = ">=2.0.5"
+pybind11 = ">=3.0"
+python = ">=3.12"
+catch2 = ">=3.7"
+# rooferpy/example_rooferpy.py (ctest "rooferpy") imports these
+laspy = "*"
+shapely = "*"
+
+[tasks.configure]
+cmd = """\
+cmake -S . -B build/pixi -G Ninja \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH=$CONDA_PREFIX \
+  -DRF_BUILD_APPS=ON \
+  -DRF_BUILD_BINDINGS=ON \
+  -DRF_BUILD_TESTING=ON \
+  -DRF_USE_LOGGER_SPDLOG=ON \
+  -DRF_USE_CPM=OFF \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DRF_STATIC_LIBSTDCXX=OFF \
+  -DPython_EXECUTABLE=$CONDA_PREFIX/bin/python"""
+inputs = ["CMakeLists.txt", "cmake/**", "**/CMakeLists.txt"]
+outputs = ["build/pixi/CMakeCache.txt"]
+
+[tasks.build]
+cmd = "cmake --build build/pixi"
+depends-on = ["configure"]
+
+[tasks.test]
+cmd = "ctest --test-dir build/pixi --output-on-failure"
+depends-on = ["build"]

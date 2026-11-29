@@ -21,7 +21,58 @@ set(LIBRARY_HEADERS
 set(LIBRARY_INCLUDES
     "${ROOFER_INCLUDE_DIR}")
 
-find_package(laslib CONFIG REQUIRED)
+# conda-forge lastools 2.0.5 ships a LASlib CMake config whose imported
+# location (lib/LASlib/libLASlib.a) does not exist; the library is installed
+# as lib/libLASlib.a. Calling find_package on that config aborts configuration
+# with a fatal error, so detect the broken config up front and create the
+# target from the library and headers instead.
+# TODO: remove once conda-forge ships a fixed lastools.
+set(_rf_laslib_broken_config FALSE)
+find_file(
+  RF_LASLIB_TARGETS_RELEASE laslib-targets-release.cmake
+  PATH_SUFFIXES lib/cmake/LASlib
+  NO_CACHE)
+if(RF_LASLIB_TARGETS_RELEASE)
+  file(READ "${RF_LASLIB_TARGETS_RELEASE}" _rf_laslib_targets)
+  if(_rf_laslib_targets MATCHES
+     "IMPORTED_LOCATION_RELEASE \"\\\${_IMPORT_PREFIX}/([^\"]+)\"")
+    # The targets file lives in <prefix>/lib/cmake/LASlib
+    cmake_path(GET RF_LASLIB_TARGETS_RELEASE PARENT_PATH _rf_laslib_prefix)
+    cmake_path(GET _rf_laslib_prefix PARENT_PATH _rf_laslib_prefix)
+    cmake_path(GET _rf_laslib_prefix PARENT_PATH _rf_laslib_prefix)
+    cmake_path(GET _rf_laslib_prefix PARENT_PATH _rf_laslib_prefix)
+    if(NOT EXISTS "${_rf_laslib_prefix}/${CMAKE_MATCH_1}")
+      set(_rf_laslib_broken_config TRUE)
+    endif()
+  endif()
+endif()
+
+if(_rf_laslib_broken_config)
+  message(
+    STATUS
+      "LASlib CMake config at ${RF_LASLIB_TARGETS_RELEASE} references a missing "
+      "library; locating LASlib manually")
+  find_library(
+    RF_LASLIB_LIBRARY
+    NAMES libLASlib.a LASlib
+    HINTS "${_rf_laslib_prefix}/lib" REQUIRED)
+  find_path(
+    RF_LASLIB_INCLUDE_DIR lasreader.hpp
+    HINTS "${_rf_laslib_prefix}/include"
+    PATH_SUFFIXES LASlib REQUIRED)
+  add_library(LASlib UNKNOWN IMPORTED)
+  set_target_properties(
+    LASlib PROPERTIES IMPORTED_LOCATION "${RF_LASLIB_LIBRARY}"
+                      INTERFACE_INCLUDE_DIRECTORIES "${RF_LASLIB_INCLUDE_DIR}")
+  # The sources include <LASlib/lasreader.hpp>, so also expose the parent
+  cmake_path(GET RF_LASLIB_INCLUDE_DIR PARENT_PATH _rf_laslib_include_parent)
+  set_property(
+    TARGET LASlib
+    APPEND
+    PROPERTY INTERFACE_INCLUDE_DIRECTORIES "${_rf_laslib_include_parent}")
+else()
+  find_package(laslib CONFIG REQUIRED)
+endif()
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(PROJ CONFIG REQUIRED)
 # GDAL

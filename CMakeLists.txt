@@ -17,6 +17,12 @@ option(BUILD_SHARED_LIBS "Build using shared libraries (may not work)" OFF)
 option(RF_BUILD_TESTING "Enable tests for roofer" OFF)
 option(RF_ENABLE_HEAP_TRACING "Enable heap allocation overloads" OFF)
 option(RF_USE_CPM "Use CPM to fetch dependencies" ON)
+option(RF_STATIC_LIBSTDCXX
+       "Statically link libstdc++ into the roofer executable (Linux only)" ON)
+option(
+  RF_CGAL_MAXFLOW_PATCHED
+  "CGAL includes the MaxFlow reset fix (CGAL issue #9898); otherwise roofer warns when graph_cut_impl=2 is used"
+  OFF)
 
 # Global CMake variables are set here We use C++20, with the assumption that we
 # only implement features that are supported by GCC, Clang, MSVC, Apple Clang
@@ -44,7 +50,9 @@ find_package(
   CGAL 6.0 QUIET
   COMPONENTS Core
   REQUIRED)
-find_package(Eigen3 3.3 REQUIRED NO_MODULE)
+# Use a version range: Eigen 5's version file treats a plain "3.3" request as
+# "3.3.x only", which rejects Eigen 3.4 and 5.x.
+find_package(Eigen3 3.3...<6 REQUIRED NO_MODULE)
 include(CGAL_Eigen3_support)
 
 # Make sure CGAL is thread-safe

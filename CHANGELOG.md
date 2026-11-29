@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Install with pixi: downstream pixi projects can depend on roofer from git (`roofer = { git = "https://github.com/stoutbot/roofer", tag = "..." }`), and pixi builds the CLI and the Python module against conda-forge on linux-64, linux-aarch64 and osx-arm64. See "Install with pixi" in the README. The repo's `pixi.toml` also provides a dev environment with `pixi run build` and `pixi run test`.
+- CMake option `RF_STATIC_LIBSTDCXX` (default `ON`) to control static linking of libstdc++ into the Linux `roofer` executable.
+- CMake option `RF_CGAL_MAXFLOW_PATCHED` (default `OFF`; set by the Conan and Nix builds). Without it, roofer warns when `graph-cut-impl = 2` (MaxFlow) is used, because unpatched CGAL is affected by CGAL issue #9898.
+
+### Fixed
+
+- Build against Eigen 3.4 and 5.x: the Eigen3 requirement is now the range `3.3...<6`.
+- Build against conda-forge's lastools 2.0.5, whose LASlib CMake config references a missing library.
+
 ## [1.1.0-beta.2] - 2026-11-27
 
 ### Added

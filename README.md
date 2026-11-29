@@ -24,7 +24,7 @@ platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
 preview = ["pixi-build"]
 
 [dependencies]
-roofer = { git = "https://github.com/stoutbot/roofer", tag = "vX.Y.Z" }  # replace with a release tag
+roofer = { git = "https://github.com/stoutbot/roofer", tag = "v1.1.0-beta.2" }
 python = "3.12.*"
 
 # Build roofer's Python module for the same Python version as above

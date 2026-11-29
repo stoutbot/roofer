@@ -1,0 +1,75 @@
+name: pixi-build
+
+# Check that a downstream pixi project can depend on roofer from git, the way
+# the README documents it, and that the result works.
+
+on:
+  # All PRs, including ones stacked on other branches
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    name: consumer (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-64
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64
+          - os: macos-latest
+            platform: osx-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.85.0
+          run-install: false
+
+      - name: Create consumer project
+        env:
+          # Build the PR head commit (not the merge commit, which is not
+          # fetchable by a plain git clone).
+          REPO_URL: ${{ github.event.pull_request.head.repo.clone_url || format('{0}/{1}.git', github.server_url, github.repository) }}
+          REV: ${{ github.event.pull_request.head.sha || github.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          mkdir consumer
+          cat > consumer/pixi.toml <<EOF
+          [workspace]
+          name = "roofer-consumer"
+          channels = ["conda-forge"]
+          platforms = ["${PLATFORM}"]
+          preview = ["pixi-build"]
+
+          [dependencies]
+          roofer = { git = "${REPO_URL}", rev = "${REV}" }
+          python = "3.12.*"
+
+          # The Python module must be built for the environment's Python
+          [workspace.build-variants]
+          python = ["3.12.*"]
+          EOF
+          cat consumer/pixi.toml
+
+      - name: Install (builds roofer from source)
+        working-directory: consumer
+        run: pixi install -v
+
+      - name: roofer CLI runs
+        working-directory: consumer
+        run: pixi run roofer --version
+
+      - name: Python module imports
+        working-directory: consumer
+        run: pixi run python -c "import roofer; print(roofer.__file__)"
+
+      - name: GDAL PostgreSQL driver is registered
+        working-directory: consumer
+        run: pixi run ogrinfo --formats | grep -E '^\s*PostgreSQL '

@@ -13,6 +13,27 @@
 - Usable either as a command line application or as a library with C++ and Python bindings.
 - With the CLI application the building models are outputted to a [CityJSONSequence](https://www.cityjson.org/cityjsonseq/) file.
 
+## Install with pixi
+
+Add roofer to a [pixi](https://pixi.sh) project (pixi >= 0.85) as a source dependency. pixi builds it on your machine from the tagged release. The `pixi-build` preview flag is still needed for git source dependencies.
+
+```toml
+[workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+preview = ["pixi-build"]
+
+[dependencies]
+roofer = { git = "https://github.com/stoutbot/roofer", tag = "vX.Y.Z" }  # replace with a release tag
+python = "3.12.*"
+
+# Build roofer's Python module for the same Python version as above
+[workspace.build-variants]
+python = ["3.12.*"]
+```
+
+This installs the `roofer` CLI and the Python module (`import roofer`, Python >= 3.12). Supported platforms: linux-64, linux-aarch64 and osx-arm64. If you pin `python`, list the same version under `[workspace.build-variants]`. Otherwise roofer is built for the newest Python and the environment cannot be solved.
+
 ## Documentation and Source Code
 
 Documentation is provided at [https://3dbag.github.io/roofer/](https://3dbag.github.io/roofer/)

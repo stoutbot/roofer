@@ -84,3 +84,10 @@ replace = "project(roofer VERSION {new_version}"
 filename = "apps/roofer-app/version.hpp"
 search = "RF_VERSION \"{current_version}\""
 replace = "RF_VERSION \"{new_version}\""
+
+[[tool.bumpversion.files]]
+filename = "pixi.toml"
+# conda versions cannot contain "-": write 1.1.0beta2 instead of 1.1.0-beta.2
+serialize = ["{major}.{minor}.{patch}{label}{beta}", "{major}.{minor}.{patch}"]
+search = "version = \"{current_version}\""
+replace = "version = \"{new_version}\""

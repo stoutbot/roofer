@@ -270,6 +270,25 @@
 <li><p>With the CLI application the building models are outputted to a <a class="reference external" href="https://www.cityjson.org/cityjsonseq/">CityJSONSequence</a> file.</p></li>
 </ul>
 </section>
+<section id="install-with-pixi">
+<h2>Install with pixi<a class="headerlink" href="#install-with-pixi" title="Link to this heading">¶</a></h2>
+<p>Add roofer to a <a class="reference external" href="https://pixi.sh">pixi</a> project (pixi &gt;= 0.85) as a source dependency. pixi builds it on your machine from the tagged release. The <code class="docutils literal notranslate"><span class="pre">pixi-build</span></code> preview flag is still needed for git source dependencies.</p>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[workspace]</span>
+<span class="n">channels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;conda-forge&quot;</span><span class="p">]</span>
+<span class="n">platforms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;linux-64&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;linux-aarch64&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;osx-arm64&quot;</span><span class="p">]</span>
+<span class="n">preview</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;pixi-build&quot;</span><span class="p">]</span>
+
+<span class="k">[dependencies]</span>
+<span class="n">roofer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">git</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;https://github.com/stoutbot/roofer&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">tag</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;vX.Y.Z&quot;</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1"># replace with a release tag</span>
+<span class="n">python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;3.12.*&quot;</span>
+
+<span class="c1"># Build roofer&#39;s Python module for the same Python version as above</span>
+<span class="k">[workspace.build-variants]</span>
+<span class="n">python</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;3.12.*&quot;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>This installs the <code class="docutils literal notranslate"><span class="pre">roofer</span></code> CLI and the Python module (<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">roofer</span></code>, Python &gt;= 3.12). Supported platforms: linux-64, linux-aarch64 and osx-arm64. If you pin <code class="docutils literal notranslate"><span class="pre">python</span></code>, list the same version under <code class="docutils literal notranslate"><span class="pre">[workspace.build-variants]</span></code>. Otherwise roofer is built for the newest Python and the environment cannot be solved.</p>
+</section>
 <section id="documentation-and-source-code">
 <h2>Documentation and Source Code<a class="headerlink" href="#documentation-and-source-code" title="Link to this heading">¶</a></h2>
 <p>Documentation is provided at <a class="reference external" href="https://3dbag.github.io/roofer/">https://3dbag.github.io/roofer/</a>
@@ -402,6 +421,7 @@ In 2022, the core developers of roofer founded <a class="reference external" hre
             <ul>
 <li><a class="reference internal" href="#">roofer - automatic building reconstruction from pointclouds</a><ul>
 <li><a class="reference internal" href="#highlights">Highlights</a></li>
+<li><a class="reference internal" href="#install-with-pixi">Install with pixi</a></li>
 <li><a class="reference internal" href="#documentation-and-source-code">Documentation and Source Code</a></li>
 <li><a class="reference internal" href="#origin">Origin</a></li>
 <li><a class="reference internal" href="#sponsorship">Sponsorship</a></li>

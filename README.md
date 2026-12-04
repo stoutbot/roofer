@@ -32,7 +32,7 @@ python = "3.12.*"
 python = ["3.12.*"]
 ```
 
-This installs the `roofer` CLI and the Python module (`import roofer`, Python >= 3.12). Supported platforms: linux-64, linux-aarch64 and osx-arm64. If you pin `python`, list the same version under `[workspace.build-variants]`. Otherwise roofer is built for the newest Python and the environment cannot be solved.
+This installs the `roofer` CLI and the Python module (`import roofer`, Python >= 3.12; CI tests 3.12 and 3.14). Supported platforms: linux-64, linux-aarch64 and osx-arm64. If you pin `python`, list the same version under `[workspace.build-variants]`. Otherwise roofer is built for the newest Python and the environment cannot be solved.
 
 ## Documentation and Source Code
 

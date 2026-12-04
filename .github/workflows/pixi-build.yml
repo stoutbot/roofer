@@ -14,17 +14,20 @@ permissions:
 
 jobs:
   consumer:
-    name: consumer (${{ matrix.platform }})
+    name: consumer (${{ matrix.platform }}, py${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
+        # Oldest supported Python and the newest one we test against
+        python: ["3.12", "3.14"]
+        platform: [linux-64, linux-aarch64, osx-arm64]
         include:
-          - os: ubuntu-latest
-            platform: linux-64
-          - os: ubuntu-24.04-arm
-            platform: linux-aarch64
-          - os: macos-latest
-            platform: osx-arm64
+          - platform: linux-64
+            os: ubuntu-latest
+          - platform: linux-aarch64
+            os: ubuntu-24.04-arm
+          - platform: osx-arm64
+            os: macos-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: prefix-dev/setup-pixi@v0.11.3
@@ -39,6 +42,7 @@ jobs:
           REPO_URL: ${{ github.event.pull_request.head.repo.clone_url || format('{0}/{1}.git', github.server_url, github.repository) }}
           REV: ${{ github.event.pull_request.head.sha || github.sha }}
           PLATFORM: ${{ matrix.platform }}
+          PYTHON: ${{ matrix.python }}
         run: |
           mkdir consumer
           cat > consumer/pixi.toml <<EOF
@@ -50,11 +54,11 @@ jobs:
 
           [dependencies]
           roofer = { git = "${REPO_URL}", rev = "${REV}" }
-          python = "3.12.*"
+          python = "${PYTHON}.*"
 
           # The Python module must be built for the environment's Python
           [workspace.build-variants]
-          python = ["3.12.*"]
+          python = ["${PYTHON}.*"]
           EOF
           cat consumer/pixi.toml
 
@@ -68,7 +72,8 @@ jobs:
 
       - name: Python module imports
         working-directory: consumer
-        run: pixi run python -c "import roofer; print(roofer.__file__)"
+        run: |
+          pixi run python -c "import sys, roofer; print(sys.version); print(roofer.__file__); assert sys.version.startswith('${{ matrix.python }}.')"
 
       - name: GDAL PostgreSQL driver is registered
         working-directory: consumer
